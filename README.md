@@ -167,6 +167,7 @@ information is not saved in the normal calculation cache.
 
 ## Publication
 
-No public code license has been assigned. The author should choose a license
-before release. Yahoo price redistribution permission has not been established;
+Code and accompanying documentation are licensed under the [MIT License](LICENSE).
+This license does not grant redistribution rights to Yahoo prices.
+Yahoo price redistribution permission has not been established;
 do not commit local inputs, generated reports, or observation-level derivatives.
