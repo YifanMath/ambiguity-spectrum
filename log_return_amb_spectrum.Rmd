@@ -1,0 +1,107 @@
+---
+title: "Ambiguity spectra of filtered S&P 500 log returns"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+---
+
+Run `Rscript scripts/01_download_data.R` once (or supply the authorized paper
+snapshot), then `Rscript scripts/03_log_return_spectrum.R`. Render this report
+with `rmarkdown::render("log_return_amb_spectrum.Rmd")`. Knitting only reads
+saved summaries and figures: it does not download, compute, or regenerate them.
+
+## Input and preprocessing
+
+Yahoo Finance `^GSPC` **Close** prices cover December 17, 1999 through February 7,
+2018. The preceding close supplies the first return. Select inclusive return dates
+January 3, 2000 through February 7, 2018 after computing $r_i=100\log(P_i/P_{i-1})$.
+Fit $r_i=\beta r_{i-1}+\varepsilon_i$ by full-sample least squares **without an
+intercept**, retaining all residuals without additional centering. The paper
+snapshot gives 4,554 returns and 4,553 residuals. Fresh provider downloads can
+change these results; see `data/README.md` for provenance and checksums.
+
+## Rolling Fourier probes and theoretical comparisons
+
+For each complete window of length $n=51,101,151$ (step 1), average
+$\cos(t\varepsilon_i)$ and $\sin(t\varepsilon_i)$. At each frequency the
+empirical ambiguity is the maximum window mean minus the minimum window mean.
+Use $t=u/\operatorname{sd}(\varepsilon)$ for $u=0,0.1,\ldots,6$, with the
+observed full-sample scale shared by all models and simulations.
+
+Classical normal uses the full-sample residual variance. M-normal and G-normal
+use the minimum and maximum rolling sample variances (denominator $n-1$).
+G-normal solves the periodic G-heat equation with forward Euler and centered
+second differences: separate positive and negative probe solves determine
+upper and lower expectations. Maximum mesh spacing is $0.025$ times the
+observed standard deviation, at least 128 nodes per period, and CFL 0.9.
+Seven selected frequencies are refined with half the spacing and twice the
+minimum nodes. Refinement differences are diagnostics, not error bounds.
+
+## Conditional Monte Carlo envelopes
+
+Reuse the supplied 100 by 4,553 standard-normal matrix, seed metadata 20260916;
+do not regenerate it. The saved extension history is documented in `data/README.md`.
+Each row is shared across both benchmarks and all window lengths.
+For odd $n$, assign the sample variance of each complete window to its midpoint,
+and extend the first and last estimates constantly over the $(n-1)/2$ endpoint
+observations. Multiply each innovation by the square root of this local variance
+for the rolling-normal path; the classical path uses the constant full-sample
+standard deviation. Do not refit the AR(1) or variance profiles within replications.
+
+Apply the same window statistic and frequency grid to each simulated path.
+Pointwise medians and 2.5%/97.5% quantiles use R's type-7 rule. The envelopes are
+conditional on the fitted scale profiles; they omit estimation uncertainty and
+are not simultaneous confidence bands. The construction diagnostic shows the
+observed residuals, centered scale profile, and replication 1 for $n=101$.
+
+```{r setup, include=FALSE}
+summary_file <- "results/log_return_report.rds"
+command <- "Rscript scripts/03_log_return_spectrum.R"
+if (!file.exists(summary_file)) stop("Missing saved results. Run ", command, " before knitting.")
+report <- readRDS(summary_file)
+if (!all(file.exists(report$figures))) stop("Missing saved figures. Run ", command, " before knitting.")
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Saved settings
+
+```{r settings}
+knitr::kable(data.frame(parameter = names(report$settings),
+  value = vapply(report$settings, function(x) paste(x, collapse = ", "), character(1))))
+```
+
+## Window design and fitted variance intervals
+
+```{r tables}
+knitr::kable(report$window_design)
+knitr::kable(report$variance_intervals, digits = 8)
+knitr::kable(report$cache_status)
+```
+
+## Saved numerical checks
+
+```{r checks, results="asis"}
+for (i in seq_along(report$numerical_checks)) {
+  cat("Window length:", report$window_design$window_size[i], "\n\n")
+  print(knitr::kable(report$numerical_checks[[i]]))
+}
+knitr::kable(report$mc_validation)
+```
+
+## Figures
+
+The first three figures compare theoretical models for $n=51,101,151$;
+the next three show their Monte Carlo comparisons in the same order.
+The last figure is the $n=101$ construction diagnostic.
+Legacy filename identifiers `w50/w100/w150` denote windows `51/101/151`.
+Comparisons share their original axes, colors, legends, and every-tenth-frequency
+markers. Exports are 10 by 4.5 inches (diagnostic: 10 by 7.5), PNG 600 dpi.
+
+```{r figures, out.width="100%"}
+knitr::include_graphics(report$figures)
+```
+
+```{r session-info, include=FALSE}
+sessionInfo()
+```

@@ -1,0 +1,75 @@
+---
+title: "Fourier expectations and ambiguity of normal models"
+output:
+  html_document:
+    self_contained: true
+    toc: true
+---
+
+## Purpose and models
+
+Run `Rscript scripts/02_normal_spectrum.R` first; no empirical data are needed.
+Then render with `rmarkdown::render("normal_amb_spectrum.Rmd")`. This report
+only displays saved results; knitting does not perform analysis or write figures.
+
+For each probe $\varphi_t(x)=\cos(tx)$ or $\sin(tx)$, ambiguity is the
+upper expectation minus the lower expectation. Classical normal is $N(0,1)$;
+M-normal is the family $\{N(0,v):v\in[0.5,1]\}$; G-normal uses the same
+variance interval. For M-normal, cosine lower/upper expectations are
+$e^{-t^2/2}$ and $e^{-0.5t^2/2}$; sine expectations are zero.
+Classical ambiguity is identically zero for both probes.
+
+## Numerical method
+
+The G-normal upper expectation solves
+$\partial_s u=\frac12\max(0.5u_{xx},u_{xx})$, with initial data
+$\varphi_t$, evaluated at time 1 and spatial zero. Lower expectation is
+minus the upper solve for $-\varphi_t$. The solver uses forward Euler,
+centered second differences and periodic boundaries of period $2\pi/|t|$.
+At zero frequency the constant probes are evaluated exactly. Production
+spacing is at most 0.025, with at least 128 nodes per period and CFL factor 0.9.
+
+The signed grid has 121 points from -6 to 6. Negative frequencies are computed
+directly, preserving the original procedure. Seven selected frequencies are
+recomputed with maximum spacing 0.0125 and at least 256 nodes. These differences
+are mesh diagnostics, not certified error bounds. Values are not clipped.
+
+
+```{r setup, include=FALSE}
+summary_file <- "results/normal_report.rds"
+command <- "Rscript scripts/02_normal_spectrum.R"
+if (!file.exists(summary_file)) stop("Missing saved results. Run ", command, " before knitting.")
+report <- readRDS(summary_file)
+if (!all(file.exists(report$figures))) stop("Missing saved figures. Run ", command, " before knitting.")
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Saved settings
+
+```{r settings}
+knitr::kable(data.frame(parameter = names(report$settings),
+  value = vapply(report$settings, function(x) paste(x, collapse = ", "), character(1))))
+```
+
+## Numerical checks and selected refinement
+
+```{r checks}
+knitr::kable(report$checks)
+knitr::kable(report$refinement, digits = 7)
+```
+
+## Paper figure
+
+Only nonnegative frequencies are plotted. The first three rows show expectation
+intervals; the final row overlays ambiguity spectra. Shading uses the true bounds.
+The Classical dashed lower line is displayed 0.015 below its true value for
+separation; computed ambiguity remains zero. Exports are 9 by 10 inches,
+with PNG resolution 180 dpi; marker cadence and styling follow the original.
+
+```{r figure, out.width="100%"}
+knitr::include_graphics(report$figures)
+```
+
+```{r session-info, include=FALSE}
+sessionInfo()
+```

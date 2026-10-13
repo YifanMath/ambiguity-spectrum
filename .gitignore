@@ -1,0 +1,19 @@
+# Local input data: redistribution permission has not been established.
+/data/*
+!/data/README.md
+!/data/standard_normal_B100_N4553_seed20260916.rds
+# Generated calculations, reports and figures
+/results/
+/figures/
+*.html
+*_files/
+*_cache/
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+.DS_Store
+
+*.knit.md
+*.utf8.md
+Rplots.pdf
