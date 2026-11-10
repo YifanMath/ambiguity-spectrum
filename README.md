@@ -1,16 +1,19 @@
+---
+
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
 # Ambiguity spectra: paper figure reproduction
 
-Standalone R scripts reproduce eight spectrum figures from the Amb operator
-paper. Two optional R Markdown reports explain the methods and display saved
-outputs. The original numerical methods, settings, supplied random draws, and
-figure styling are retained. Neither the original project nor the paper's LaTeX
-source is required to run this repository.
+Standalone R scripts reproduce eight spectrum figures from the Amb operator paper. Two optional R Markdown reports explain the methods and display saved outputs. The original numerical methods, settings, supplied random draws, and figure styling are retained. Neither the original project nor the paper's LaTeX source is required to run this repository.
 
 ## Install and run
 
 Install R and the analysis packages:
 
-```r
+``` r
 install.packages(c("ggplot2", "patchwork"))
 # Only for downloading prices:
 install.packages(c("quantmod", "zoo"))
@@ -20,44 +23,31 @@ install.packages(c("rmarkdown", "knitr"))
 
 Run these commands from the repository root:
 
-```sh
+``` sh
 Rscript scripts/01_download_data.R
 Rscript scripts/reproduce_all.R
 Rscript scripts/validate.R
 ```
 
-The downloader uses Yahoo Finance `^GSPC` **Close**, December 17, 1999 through
-February 7, 2018 inclusive, and saves `data/sp500_ar1_prices.rds`. It checks dates,
-positive finite prices, and a preceding close, and refuses to overwrite an
-existing snapshot. Downloading is separate from all preprocessing and analysis.
-An authorized original snapshot may instead be supplied at that location.
-Fresh provider data may differ; see [data provenance and checksums](data/README.md).
-The original snapshot MD5 is `5057a4618924efe7fddacfb3059ee815`.
+The downloader uses Yahoo Finance `^GSPC` **Close**, December 17, 1999 through February 7, 2018 inclusive, and saves `data/sp500_ar1_prices.rds`. It checks dates, positive finite prices, and a preceding close, and refuses to overwrite an existing snapshot. Downloading is separate from all preprocessing and analysis. An authorized original snapshot may instead be supplied at that location. Fresh provider data may differ; see [data provenance and checksums](data/README.md). The original snapshot MD5 is `5057a4618924efe7fddacfb3059ee815`.
 
 Each analysis can also run independently:
 
-```sh
+``` sh
 Rscript scripts/02_normal_spectrum.R     # No empirical data required
 Rscript scripts/03_log_return_spectrum.R # Requires the saved price snapshot
 ```
 
-`reproduce_all.R` runs both analyses without downloading data or rendering HTML.
-Scripts locate their repository from their own paths, so absolute script paths
-also work from another working directory. Analysis requires neither Pandoc nor
-report packages. Keep the supplied innovation matrix unchanged.
+`reproduce_all.R` runs both analyses without downloading data or rendering HTML. Scripts locate their repository from their own paths, so absolute script paths also work from another working directory. Analysis requires neither Pandoc nor report packages. Keep the supplied innovation matrix unchanged.
 
 For optional reports, after analysis run R from the repository root:
 
-```r
+``` r
 rmarkdown::render("normal_amb_spectrum.Rmd")
 rmarkdown::render("log_return_amb_spectrum.Rmd")
 ```
 
-Pandoc is required only for rendering (included with RStudio);
-check `rmarkdown::pandoc_available()`. Rendering by absolute Rmd path also works;
-do not override `knit_root_dir`. Reports read saved summary RDS files and PNGs
-only. Missing outputs give the analysis command to run; knitting never downloads,
-recomputes statistics, or exports figures.
+Pandoc is required only for rendering (included with RStudio); check `rmarkdown::pandoc_available()`. Rendering by absolute Rmd path also works; do not override `knit_root_dir`. Reports read saved summary RDS files and PNGs only. Missing outputs give the analysis command to run; knitting never downloads, recomputes statistics, or exports figures.
 
 ## Structure and outputs
 
@@ -69,24 +59,16 @@ recomputes statistics, or exports figures.
 - `normal_amb_spectrum.Rmd`, `log_return_amb_spectrum.Rmd`: explanations and saved results.
 - `data/`: supplied innovations and documentation; downloaded prices remain local.
 - `figures/`: eight generated PDF/PNG pairs listed below.
-- `results/`: numerical caches, simulation checkpoints, CSV summaries, validation CSV,
-  and small `normal_report.rds` / `log_return_report.rds` presentation summaries.
+- `results/`: numerical caches, simulation checkpoints, CSV summaries, validation CSV, and small `normal_report.rds` / `log_return_report.rds` presentation summaries.
 
-Prices, results, figures, HTML, and rendering-support folders are ignored by Git.
-A clean run computes everything; compatible reruns reuse caches keyed to settings,
-inputs and implementation code, independently of Rmd prose. Monte Carlo checkpoints
-retain completed replications after interruption. Existing incompatible caches
-are recomputed. A fresh run previously took about 51 seconds for normal calculations
-and 28 minutes for empirical calculations; runtime depends on the machine.
+Prices, results, figures, HTML, and rendering-support folders are ignored by Git. A clean run computes everything; compatible reruns reuse caches keyed to settings, inputs and implementation code, independently of Rmd prose. Monte Carlo checkpoints retain completed replications after interruption. Existing incompatible caches are recomputed. A fresh run previously took about 51 seconds for normal calculations and 28 minutes for empirical calculations; runtime depends on the machine.
 
 ## Figure-to-report mapping
 
-All filenames below have both `.pdf` and `.png` extensions in `figures/`.
-The legacy identifiers **w50/w100/w150 mean n=51/101/151**, respectively.
-LaTeX labels are used because figure numbers may change as the paper evolves.
+All filenames below have both `.pdf` and `.png` extensions in `figures/`. The legacy identifiers **w50/w100/w150 mean n=51/101/151**, respectively. LaTeX labels are used because figure numbers may change as the paper evolves.
 
 | Paper LaTeX label | Report | Output stem |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | `fig:amb-normal-expectation-strips` | normal | `normal_expectation_strips` |
 | `fig:amb-spec-log-return` | log return | `amb_spec_sp500_ar1_w100` |
 | `fig:amb-spec-log-return-sample` | log return | `amb_spec_sp500_ar1_mc_w100_B100_level95` |
@@ -96,30 +78,15 @@ LaTeX labels are used because figure numbers may change as the paper evolves.
 | `fig:amb-spec-log-return-sample-w50` | log return | `amb_spec_sp500_ar1_mc_w50_B100_level95` |
 | `fig:amb-spec-log-return-sample-w150` | log return | `amb_spec_sp500_ar1_mc_w150_B100_level95` |
 
-Normal exports are 9 x 10 inches (PNG 180 dpi); spectrum comparisons are
-10 x 4.5 inches (PNG 600 dpi); the diagnostic is 10 x 7.5 inches (PNG 600 dpi).
-PDF metadata may differ between runs without changing the figure.
+Normal exports are 9 x 10 inches (PNG 180 dpi); spectrum comparisons are 10 x 4.5 inches (PNG 600 dpi); the diagnostic is 10 x 7.5 inches (PNG 600 dpi). PDF metadata may differ between runs without changing the figure.
 
 ## Method and reproducibility notes
 
-Normal variances are [0.5,1], with classical variance 1. G-normal expectations
-use the original periodic explicit G-heat solver with separate positive/negative
-probe solves, CFL 0.9, maximum spacing 0.025 and at least 128 nodes per period.
-Selected refinements halve spacing and double node counts; differences are
-numerical diagnostics, not certified error bounds.
+Normal variances are [0.5,1], with classical variance 1. G-normal expectations use the original periodic explicit G-heat solver with separate positive/negative probe solves, CFL 0.9, maximum spacing 0.025 and at least 128 nodes per period. Selected refinements halve spacing and double node counts; differences are numerical diagnostics, not certified error bounds.
 
-Returns use Yahoo `^GSPC` Close, 100 times log differences, January 3, 2000 to
-February 7, 2018 in return dates, and one full-sample AR(1) regression **without
-intercept**. No residual centering is added. Expected residual count is 4,553.
-Windows 51/101/151, step 1, give 4,503/4,453/4,403 complete windows. All spectra
-use the observed global scale: `seq(0,6,0.1)/sd(residuals)`.
+Returns use Yahoo `^GSPC` Close, 100 times log differences, January 3, 2000 to February 7, 2018 in return dates, and one full-sample AR(1) regression **without intercept**. No residual centering is added. Expected residual count is 4,553. Windows 51/101/151, step 1, give 4,503/4,453/4,403 complete windows. All spectra use the observed global scale: `seq(0,6,0.1)/sd(residuals)`.
 
-Simulations reuse the exact saved 100 x 4,553 standard-normal matrix (seed
-metadata 20260916). Rolling sample variances are centered, use denominator n-1,
-and are extended constantly at the endpoints. Gaussian draws are multiplied
-by their square roots. Both benchmarks and all sizes use common innovations.
-The envelopes are conditional pointwise 95% intervals using type-7 quantiles;
-they omit estimation uncertainty and are not simultaneous confidence bands.
+Simulations reuse the exact saved 100 x 4,553 standard-normal matrix (seed metadata 20260916). Rolling sample variances are centered, use denominator n-1, and are extended constantly at the endpoints. Gaussian draws are multiplied by their square roots. Both benchmarks and all sizes use common innovations. The envelopes are conditional pointwise 95% intervals using type-7 quantiles; they omit estimation uncertainty and are not simultaneous confidence bands.
 
 ## Reference figures
 
@@ -128,46 +95,24 @@ The reproduction targets are the current intended assets:
 - Normal illustration: `R-Amb_spectrum/figures/normal_expectation_strips`.
 - All seven log-return figures: `R-Amb_spectrum/figures/paper/rolling_sim/`.
 
-These original-project paths identify provenance only; they are not runtime
-dependencies. The paper references the matching copies in `Figs/`, including all four
-appendix figures. Older same-named files directly under `figures/paper/` are
-not the reproduction targets.
+These original-project paths identify provenance only; they are not runtime dependencies. The paper references the matching copies in `Figs/`, including all four appendix figures. Older same-named files directly under `figures/paper/` are not the reproduction targets.
 
-The normal illustration uses three expectation rows and an overlaid bottom
-ambiguity row. Its Classical lower line is displayed 0.015 below its true
-value for separation; the actual bounds and ambiguity calculations are unchanged.
-The current manuscript caption describes ambiguity strips below the expectation
-panels; this package preserves the intended export with an overlaid bottom row.
+The normal illustration uses three expectation rows and an overlaid bottom ambiguity row. Its Classical lower line is displayed 0.015 below its true value for separation; the actual bounds and ambiguity calculations are unchanged. The current manuscript caption describes ambiguity strips below the expectation panels; this package preserves the intended export with an overlaid bottom row.
 
 ## Validation
 
 After running both analysis scripts:
 
-```sh
+``` sh
 Rscript scripts/validate.R
 ```
 
-This checks paper sample counts, preprocessing, rolling windows, theoretical
-identities, scale profiles, exact innovation scaling, Monte Carlo bounds and
-quantile ordering, and all eight PDF/PNG exports. Results are written to
-`results/validation.csv`. To additionally compare numerical values against the
-private original project, pass its path as the sole argument to `validate.R`.
-That optional comparison is not needed to run this package.
+This checks paper sample counts, preprocessing, rolling windows, theoretical identities, scale profiles, exact innovation scaling, Monte Carlo bounds and quantile ordering, and all eight PDF/PNG exports. Results are written to `results/validation.csv`. To additionally compare numerical values against the private original project, pass its path as the sole argument to `validate.R`. That optional comparison is not needed to run this package.
 
-The script refactor was validated from empty results directories against the
-original snapshot: all 61 numerical checks passed, all eight PNGs matched
-pixel-for-pixel, and PDF drawing content was unchanged. Both reports rendered
-without altering numerical outputs; cached reruns reused every replication.
-Author-facing validation evidence is kept outside this public repository.
+The script refactor was validated from empty results directories against the original snapshot: all 61 numerical checks passed, all eight PNGs matched pixel-for-pixel, and PDF drawing content was unchanged. Both reports rendered without altering numerical outputs; cached reruns reused every replication. Author-facing validation evidence is kept outside this public repository.
 
-Each report ends with an optional `session-info` chunk using `include=FALSE`.
-It writes no files and does not appear in the knitted HTML. Run that chunk
-interactively in RStudio to inspect your current R session. Full session
-information is not saved in the normal calculation cache.
+Each report ends with an optional `session-info` chunk using `include=FALSE`. It writes no files and does not appear in the knitted HTML. Run that chunk interactively in RStudio to inspect your current R session. Full session information is not saved in the normal calculation cache.
 
 ## Publication
 
-Code and accompanying documentation are licensed under the [MIT License](LICENSE).
-This license does not grant redistribution rights to Yahoo prices.
-Yahoo price redistribution permission has not been established;
-do not commit local inputs, generated reports, or observation-level derivatives.
+Code and accompanying documentation are licensed under the [MIT License](LICENSE). This license does not grant redistribution rights to Yahoo prices. Yahoo price redistribution permission has not been established; do not commit local inputs, generated reports, or observation-level derivatives.
