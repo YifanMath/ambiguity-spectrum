@@ -1,7 +1,7 @@
 # Ambiguity spectra: paper figure reproduction
 
-Standalone R scripts reproduce eight spectrum figures from the Amb operator
-paper. Two optional R Markdown reports explain the methods and display saved
+Standalone R scripts reproduce eight normal and log-return spectrum figures
+from the Amb operator paper and three two-point Dirac-family illustrations. Two optional R Markdown reports explain the methods and display saved
 outputs. The original numerical methods, settings, supplied random draws, and
 figure styling are retained. Neither the original project nor the paper's LaTeX
 source is required to run this repository.
@@ -37,11 +37,12 @@ The original snapshot MD5 is `5057a4618924efe7fddacfb3059ee815`.
 Each analysis can also run independently:
 
 ```sh
+Rscript scripts/plot_dirac_ambiguity_spectrum.R # No empirical data required
 Rscript scripts/02_normal_spectrum.R     # No empirical data required
 Rscript scripts/03_log_return_spectrum.R # Requires the saved price snapshot
 ```
 
-`reproduce_all.R` runs both analyses without downloading data or rendering HTML.
+`reproduce_all.R` runs all three analyses without downloading data or rendering HTML.
 Scripts locate their repository from their own paths, so absolute script paths
 also work from another working directory. Analysis requires neither Pandoc nor
 report packages. Keep the supplied innovation matrix unchanged.
@@ -64,11 +65,12 @@ recomputes statistics, or exports figures.
 - `scripts/01_download_data.R`: explicit, optional price acquisition.
 - `scripts/02_normal_spectrum.R`: normal expectations, checks, refinement and exports.
 - `scripts/03_log_return_spectrum.R`: preprocessing, rolling spectra, simulation and exports.
-- `scripts/reproduce_all.R`: both analyses; `scripts/validate.R`: numerical checks.
+- `scripts/plot_dirac_ambiguity_spectrum.R`: exact two-point Dirac spectra, checks and exports.
+- `scripts/reproduce_all.R`: all three analyses; `scripts/validate.R`: normal/log-return checks.
 - `R/`: reusable G-heat solver, Fourier, window, AR(1), and plotting helpers.
 - `normal_amb_spectrum.Rmd`, `log_return_amb_spectrum.Rmd`: explanations and saved results.
 - `data/`: supplied innovations and documentation; downloaded prices remain local.
-- `figures/`: eight generated PDF/PNG pairs listed below.
+- `figures/`: eleven generated PDF/PNG pairs (eight below and three in the Dirac section).
 - `results/`: numerical caches, simulation checkpoints, CSV summaries, validation CSV,
   and small `normal_report.rds` / `log_return_report.rds` presentation summaries.
 
@@ -99,6 +101,53 @@ LaTeX labels are used because figure numbers may change as the paper evolves.
 Normal exports are 9 x 10 inches (PNG 180 dpi); spectrum comparisons are
 10 x 4.5 inches (PNG 600 dpi); the diagnostic is 10 x 7.5 inches (PNG 600 dpi).
 PDF metadata may differ between runs without changing the figure.
+
+## Two-point Dirac-family spectra
+
+Run `Rscript scripts/plot_dirac_ambiguity_spectrum.R` independently, without
+price data, simulation draws, downloads, or report rendering. Computation and
+validation use base R; plotting uses `ggplot2`, its dependency `gtable`, and
+`grid` (included with R). The script reuses `normal_plot_theme()` from this
+repository's `R/normal_ambiguity_functions.R`; no original-project files are needed.
+
+For the family `{delta_a, delta_b}`, with `a < b`, expectations of a probe are
+its two endpoint values. With `m = (a+b)/2` and `r = (b-a)/2`, the exact widths are
+
+```text
+C(t) = |cos(at) - cos(bt)| = 2 |sin(mt) sin(rt)|
+S(t) = |sin(at) - sin(bt)| = 2 |cos(mt) sin(rt)|.
+```
+
+Defaults are supports `{-1, 2}` and `{-0.5, 2.5}`, each with `r = 1.5`.
+Edit `dirac_configurations()` and `dirac_frequency_settings` near the top of
+the script to change supports and grids. Each default grid has 2,001 points.
+The three output stems in `figures/`, each exported as vector PDF and 600-dpi PNG, are:
+
+| Output stem | Frequency interval | Size (inches) |
+|---|---|---|
+| `dirac_ambiguity_spectrum` | `[0, 20]`, four panels | 9 x 4.8 |
+| `dirac_ambiguity_spectrum_overlay` | `[0, 20]`, overlaid probes | 9 x 5.2 |
+| `dirac_ambiguity_spectrum_overlay_two_periods` | `[0, 4*pi]`, overlaid probes | 9 x 5.2 |
+
+The shorter interval covers two periods of the paired spectra for the default
+supports; this need not hold for edited supports. Overlay guides include zero
+and mark the common zeros `t = k*pi/r`. The four-panel view hides guides by default.
+
+Execution prints 18 identity checks on each grid and stops on failure. These
+check factorizations, squared magnitude, the cosine-to-total squared ratio away
+from common zeros, reflection, bounds, expectation widths, evenness, the origin,
+and common zeros, with absolute tolerance `1e-10`. No validation files are written.
+For calculation-only use, run R from the repository root:
+
+```r
+source("scripts/plot_dirac_ambiguity_spectrum.R") # Defines helpers; no exports
+spectrum <- compute_dirac_ambiguity_spectrum()
+validate_dirac_ambiguity_spectrum(spectrum)
+```
+
+This script is adapted from the original project's same-named R source, with
+only command-line path handling and a documentation comment changed. The original
+Dirac R Markdown note and interactive explorer are not required or included.
 
 ## Method and reproducibility notes
 
@@ -141,13 +190,14 @@ panels; this package preserves the intended export with an overlaid bottom row.
 
 ## Validation
 
-After running both analysis scripts:
+For normal and log-return outputs, after running their analysis scripts:
 
 ```sh
 Rscript scripts/validate.R
 ```
 
-This checks paper sample counts, preprocessing, rolling windows, theoretical
+Dirac checks run within the Dirac script as described above. `validate.R`
+checks paper sample counts, preprocessing, rolling windows, theoretical
 identities, scale profiles, exact innovation scaling, Monte Carlo bounds and
 quantile ordering, and all eight PDF/PNG exports. Results are written to
 `results/validation.csv`. To additionally compare numerical values against the
