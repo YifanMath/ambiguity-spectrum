@@ -1,4 +1,4 @@
-# Ambiguity spectra
+# Ambiguity spectrum
 
 ## Overview
 
