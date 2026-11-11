@@ -1,3 +1,6 @@
+if (!require(ggplot2, quietly = TRUE))
+  stop("Install the required package: ggplot2")
+
 # Computation and plotting have separate entry points. Sourcing this file does
 # not run the PDE solver; plotting needs only the saved six-column data frame.
 normal_model_order <- c("Classical", "M-normal", "G-normal")
@@ -144,12 +147,12 @@ validate_normal_ambiguity <- function(data, tolerance = 1e-10) {
 
 # These helpers use only ggplot2 and patchwork; no computation calls occur here.
 normal_plot_theme <- function(base_size = 11) {
-  ggplot2::theme_bw(base_size = base_size) +
-    ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
-      panel.grid.major.x = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_line(colour = "#ECECEC", linewidth = 0.3),
-      strip.background = ggplot2::element_rect(fill = "#F5F5F5", colour = NA),
-      legend.position = "top", legend.title = ggplot2::element_blank())
+  theme_bw(base_size = base_size) +
+    theme(panel.grid.minor = element_blank(),
+      panel.grid.major.x = element_blank(),
+      panel.grid.major.y = element_line(colour = "#ECECEC", linewidth = 0.3),
+      strip.background = element_rect(fill = "#F5F5F5", colour = NA),
+      legend.position = "top", legend.title = element_blank())
 }
 
 normal_plot_data <- function(data) {

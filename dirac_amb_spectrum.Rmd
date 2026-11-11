@@ -1,0 +1,59 @@
+---
+title: "Ambiguity spectra for two-point Dirac families"
+output:
+  html_document:
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+if (!require(knitr, quietly = TRUE)) stop("Install the required package: knitr")
+opts_chunk$set(echo = FALSE, error = FALSE)
+```
+
+## Two-point families
+
+Let $X(x)=x$ and consider the probability measures $\{\delta_a,\delta_b\}$,
+where $a<b$. For a test function $\varphi$, the upper and lower expectations
+are the maximum and minimum of $\varphi(a)$ and $\varphi(b)$. Thus
+$$
+\operatorname{Amb}[\varphi(X)]=|\varphi(a)-\varphi(b)|.
+$$
+Writing $m=(a+b)/2$ and $r=(b-a)/2$, the cosine and sine spectra are
+$$
+\begin{aligned}
+C(t)&=\operatorname{Amb}[\cos(tX)]
+     =2|\sin(mt)\sin(rt)|,\\
+S(t)&=\operatorname{Amb}[\sin(tX)]
+     =2|\cos(mt)\sin(rt)|.
+\end{aligned}
+$$
+Because sine and cosine cannot vanish simultaneously,
+$C(t)=S(t)=0$ exactly when $t=k\pi/r$, $k\in\mathbb Z$.
+
+## Two-period spectra
+
+The support pairs $\{-1,2\}$ and $\{-0.5,2.5\}$ both have $r=1.5$,
+with midpoints $0.5$ and $1$, respectively. Both paired spectra have period
+$2\pi$, so $[0,4\pi]$ shows two periods. Vertical guides mark their common
+zeros $t=2k\pi/3$, including both endpoints. The figure labels the components
+as $C_X(t)$ and $S_X(t)$.
+
+Knitting runs the Dirac script, checks its exact identities numerically, and
+generates the figures before embedding the two-period view. No external data
+are needed.
+
+```{r generate, include=FALSE}
+script <- "scripts/plot_dirac_ambiguity_spectrum.R"
+source(script, local = new.env(parent = globalenv()))
+figure_stem <- "figures/dirac_ambiguity_spectrum_overlay_two_periods"
+figure_files <- paste0(figure_stem, c(".pdf", ".png"))
+if (!all(file.exists(figure_files))) stop("Dirac script did not generate the expected figures.")
+```
+
+```{r spectrum, out.width="100%"}
+include_graphics(paste0(figure_stem, ".png"))
+```
+
+The vector PDF and 600-dpi PNG are saved as
+`figures/dirac_ambiguity_spectrum_overlay_two_periods.{pdf,png}`.
+The plot uses 2,001 frequencies and measures 9 by 5.2 inches.

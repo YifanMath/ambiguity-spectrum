@@ -17,3 +17,8 @@
 *.knit.md
 *.utf8.md
 Rplots.pdf
+
+# Local backups and development notes
+/data-prev/
+/figures-prev/
+/dev/

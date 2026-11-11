@@ -6,8 +6,8 @@ output:
     toc: true
 ---
 
-Run `Rscript scripts/01_download_data.R` once (or supply the authorized paper
-snapshot), then `Rscript scripts/03_log_return_spectrum.R`. Render this report
+Run `source("scripts/01_download_data.R")` once (or supply the authorized paper
+snapshot), then `source("scripts/03_log_return_spectrum.R")`. Render this report
 with `rmarkdown::render("log_return_amb_spectrum.Rmd")`. Knitting only reads
 saved summaries and figures: it does not download, compute, or regenerate them.
 
@@ -56,27 +56,28 @@ are not simultaneous confidence bands. The construction diagnostic shows the
 observed residuals, centered scale profile, and replication 1 for $n=101$.
 
 ```{r setup, include=FALSE}
+if (!require(knitr, quietly = TRUE)) stop("Install the required package: knitr")
 summary_file <- "results/log_return_report.rds"
-command <- "Rscript scripts/03_log_return_spectrum.R"
+command <- 'source("scripts/03_log_return_spectrum.R")'
 if (!file.exists(summary_file)) stop("Missing saved results. Run ", command, " before knitting.")
 report <- readRDS(summary_file)
 if (!all(file.exists(report$figures))) stop("Missing saved figures. Run ", command, " before knitting.")
-knitr::opts_chunk$set(echo = FALSE)
+opts_chunk$set(echo = FALSE)
 ```
 
 ## Saved settings
 
 ```{r settings}
-knitr::kable(data.frame(parameter = names(report$settings),
+kable(data.frame(parameter = names(report$settings),
   value = vapply(report$settings, function(x) paste(x, collapse = ", "), character(1))))
 ```
 
 ## Window design and fitted variance intervals
 
 ```{r tables}
-knitr::kable(report$window_design)
-knitr::kable(report$variance_intervals, digits = 8)
-knitr::kable(report$cache_status)
+kable(report$window_design)
+kable(report$variance_intervals, digits = 8)
+kable(report$cache_status)
 ```
 
 ## Saved numerical checks
@@ -84,9 +85,9 @@ knitr::kable(report$cache_status)
 ```{r checks, results="asis"}
 for (i in seq_along(report$numerical_checks)) {
   cat("Window length:", report$window_design$window_size[i], "\n\n")
-  print(knitr::kable(report$numerical_checks[[i]]))
+  print(kable(report$numerical_checks[[i]]))
 }
-knitr::kable(report$mc_validation)
+kable(report$mc_validation)
 ```
 
 ## Figures
@@ -99,7 +100,7 @@ Comparisons share their original axes, colors, legends, and every-tenth-frequenc
 markers. Exports are 10 by 4.5 inches (diagnostic: 10 by 7.5), PNG 600 dpi.
 
 ```{r figures, out.width="100%"}
-knitr::include_graphics(report$figures)
+include_graphics(report$figures)
 ```
 
 ```{r session-info, include=FALSE}

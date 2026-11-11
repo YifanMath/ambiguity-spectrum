@@ -8,7 +8,7 @@ output:
 
 ## Purpose and models
 
-Run `Rscript scripts/02_normal_spectrum.R` first; no empirical data are needed.
+Run `source("scripts/02_normal_spectrum.R")` first; no empirical data are needed.
 Then render with `rmarkdown::render("normal_amb_spectrum.Rmd")`. This report
 only displays saved results; knitting does not perform analysis or write figures.
 
@@ -36,26 +36,27 @@ are mesh diagnostics, not certified error bounds. Values are not clipped.
 
 
 ```{r setup, include=FALSE}
+if (!require(knitr, quietly = TRUE)) stop("Install the required package: knitr")
 summary_file <- "results/normal_report.rds"
-command <- "Rscript scripts/02_normal_spectrum.R"
+command <- 'source("scripts/02_normal_spectrum.R")'
 if (!file.exists(summary_file)) stop("Missing saved results. Run ", command, " before knitting.")
 report <- readRDS(summary_file)
 if (!all(file.exists(report$figures))) stop("Missing saved figures. Run ", command, " before knitting.")
-knitr::opts_chunk$set(echo = FALSE)
+opts_chunk$set(echo = FALSE)
 ```
 
 ## Saved settings
 
 ```{r settings}
-knitr::kable(data.frame(parameter = names(report$settings),
+kable(data.frame(parameter = names(report$settings),
   value = vapply(report$settings, function(x) paste(x, collapse = ", "), character(1))))
 ```
 
 ## Numerical checks and selected refinement
 
 ```{r checks}
-knitr::kable(report$checks)
-knitr::kable(report$refinement, digits = 7)
+kable(report$checks)
+kable(report$refinement, digits = 7)
 ```
 
 ## Paper figure
@@ -67,7 +68,7 @@ separation; computed ambiguity remains zero. Exports are 9 by 10 inches,
 with PNG resolution 180 dpi; marker cadence and styling follow the original.
 
 ```{r figure, out.width="100%"}
-knitr::include_graphics(report$figures)
+include_graphics(report$figures)
 ```
 
 ```{r session-info, include=FALSE}

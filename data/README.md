@@ -25,9 +25,14 @@ as `data/sp500_ar1_prices.rds`. Its MD5 is
 
 Alternatively, install `quantmod` and `zoo`, then explicitly run:
 
-```sh
-Rscript scripts/01_download_data.R
+```r
+source("scripts/01_download_data.R")
 ```
+
+Run this in the RStudio Console with the project open, or open the script and
+click **Source**. Terminal execution with `Rscript scripts/01_download_data.R`
+is also supported. Sourcing uses the current R installation and restores the
+working directory afterward.
 
 The acquisition script never overwrites an existing input. It downloads from
 December 17, 1999 through February 7, 2018, retaining a close before January 3,
