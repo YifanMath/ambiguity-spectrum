@@ -2,8 +2,7 @@
 
 ## Overview
 
-This repository contains R code accompanying *Ambiguity operator under sublinear
-expectation*. The ambiguity operator measures the difference between upper and
+This repository contains the R code accompanying the paper [*Ambiguity operator under sublinear expectation*](https://zenodo.org/records/24469013). The ambiguity operator measures the difference between upper and
 lower expectations; the numerical illustrations examine this difference for
 cosine and sine test functions across frequencies.
 
@@ -12,8 +11,6 @@ The code reproduces illustrations for:
 - **Normal models:** classical normal, families of normal distributions, and G-normal expectations.
 - **S&P 500 log returns:** rolling ambiguity spectra, normal-model comparisons, and Monte Carlo envelopes.
 - **Two-point Dirac families:** ambiguity spectra for families of two point masses.
-
-The repository runs independently of the paper's LaTeX source.
 
 ## Getting Started
 
